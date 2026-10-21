@@ -31,6 +31,7 @@ class StudyParticipant(RssaBase, DateAuditMixin):
     study_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey('studies.id'))
     discarded: Mapped[bool] = mapped_column(default=False)
     is_verified: Mapped[bool] = mapped_column(default=False, server_default=sa.text('FALSE'))
+    is_flagged: Mapped[bool] = mapped_column(default=False, server_default=sa.text('FALSE'))
 
     source_meta: Mapped[dict] = mapped_column(JSONB, nullable=True)
     study_condition_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey('study_conditions.id'))
