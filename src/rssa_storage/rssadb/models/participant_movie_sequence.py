@@ -49,6 +49,8 @@ class PreShuffledMovieList(RssaBase, DateAuditMixin, SoftDeleteMixin):
     genre_bucket_size: Mapped[int | None]
     active_anchor_limit: Mapped[int | None]
     genre_repr_per_page: Mapped[float | None]
+    tier_sample_sizes: Mapped[list[int] | None] = mapped_column(sa.ARRAY(sa.Integer))
+    tier_cutoffs: Mapped[list[float] | None] = mapped_column(sa.ARRAY(sa.Float))
 
 
 class StudyParticipantMovieSession(RssaBase, DateAuditMixin, SoftDeleteMixin):
