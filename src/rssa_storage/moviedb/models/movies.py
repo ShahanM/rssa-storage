@@ -62,7 +62,7 @@ class Movie(MovieBase):
         cascade='all, delete-orphan',
         uselist=False,
     )
-    recommendations_text: Mapped['MovieRecommendationText'] = relationship(
+    recommendations_text: Mapped[list['MovieRecommendationText']] = relationship(
         'MovieRecommendationText',
         back_populates='movie',
         cascade='all, delete-orphan',
