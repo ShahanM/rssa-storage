@@ -1,4 +1,4 @@
-from sqlalchemy import Index, Text
+import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from rssa_storage.moviedb.models.base import MovieBase, MovieForeignKeyMixin
@@ -37,10 +37,10 @@ class Movie(MovieBase):
 
     parental_guide: Mapped[str | None] = mapped_column()
 
-    director: Mapped[str] = mapped_column(Text, nullable=False, default='')
-    writer: Mapped[str] = mapped_column(Text, nullable=False, default='')
-    description: Mapped[str] = mapped_column(Text, nullable=False, default='')
-    cast: Mapped[str] = mapped_column(Text, nullable=False)
+    director: Mapped[str] = mapped_column(sa.Text, nullable=False, default='')
+    writer: Mapped[str] = mapped_column(sa.Text, nullable=False, default='')
+    description: Mapped[str] = mapped_column(sa.Text, nullable=False, default='')
+    cast: Mapped[str] = mapped_column(sa.Text, nullable=False)
 
     poster: Mapped[str] = mapped_column(default='')
     tmdb_poster: Mapped[str | None] = mapped_column()
@@ -66,7 +66,7 @@ class Movie(MovieBase):
         'MovieRecommendationText',
         back_populates='movie',
         cascade='all, delete-orphan',
-        uselist=False,
+        uselist=True,
     )
     reviews: Mapped['Review'] = relationship(
         'Review',
@@ -77,13 +77,7 @@ class Movie(MovieBase):
     )
 
     __table_args__ = (
-        Index(
-            None,
-            'title',
-            postgresql_using='gin',
-            postgresql_ops={'title': 'gin_trgm_ops'},
-        ),
-        Index(
+        sa.Index(
             None,
             'title',
             'description',
@@ -116,20 +110,27 @@ class MovieEmotions(MovieBase, MovieForeignKeyMixin):
 class MovieRecommendationText(MovieBase, MovieForeignKeyMixin):
     __tablename__ = 'movie_recommendation_text'
 
-    formal: Mapped[str] = mapped_column(Text)
-    informal: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(sa.Text, nullable=False)
+    tone: Mapped[str] = mapped_column(sa.String(50), nullable=False, index=True)
+    lang: Mapped[str] = mapped_column(
+        sa.String(16),
+        nullable=False,
+        default='en-US',
+        server_default=sa.text("'en-US'"),
+    )
 
-    source: Mapped[str | None] = mapped_column()
-    model: Mapped[str | None] = mapped_column()
+    source: Mapped[str | None] = mapped_column(sa.String(100))
+    model: Mapped[str | None] = mapped_column(sa.String(100))
 
-    movie = relationship('Movie', back_populates='recommendations_text')
+    movie: Mapped['Movie'] = relationship('Movie', back_populates='recommendations_text')
+    __table_args__ = (sa.UniqueConstraint('movie_id', 'tone', 'lang', 'model'),)
 
 
 class Review(MovieBase, MovieForeignKeyMixin):
     __tablename__ = 'reviews'
 
     review_id: Mapped[str] = mapped_column(unique=True)
-    review_text: Mapped[str] = mapped_column(Text)
+    review_text: Mapped[str] = mapped_column(sa.Text)
     source: Mapped[str] = mapped_column()
 
     movie = relationship('Movie', back_populates='reviews')
